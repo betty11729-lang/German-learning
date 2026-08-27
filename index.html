@@ -1,37 +1,28 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <!-- 這行是解決中文亂碼的關鍵 -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Deutsch Vokabeln - 德語學習庫</title>
   
-  <!-- 引入 Tailwind CSS 處理樣式 -->
   <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- 引入 React 與 ReactDOM -->
   <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
-  
-  <!-- 引入 Babel 讓瀏覽器可以讀懂 React 語法 -->
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
   <style>
-    /* 隱藏滾動條但保留功能 */
     .scrollbar-hide::-webkit-scrollbar { display: none; }
     .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="bg-[#0b1120] text-slate-100 min-h-screen font-sans antialiased">
   
-  <!-- 這是 React 應用程式掛載的容器 -->
   <div id="root"></div>
 
-  <!-- 主要程式碼區塊 -->
   <script type="text/babel">
     const { useState, useEffect, useMemo } = React;
 
-    // --- 資料庫結構：包含 L1(形容詞)、L2(家族)、L3(國家) ---
+    // --- 資料庫結構：包含 L1~L4 ---
     const LESSONS = [
       {
         id: 'L1',
@@ -172,12 +163,52 @@
           { id: 'L3_41', article: "", w: "Vietnam", m: "越南", cat: "無冠詞 (中性)" },
           { id: 'L3_42', article: "der", w: "Iran", m: "伊朗", cat: "陽性 (der)" }
         ]
+      },
+      {
+        id: 'L4',
+        title: 'Lektion 4: 廚房 (Küche)',
+        type: 'single',
+        data: [
+          { id: 'L4_1', article: "die", w: "Küche", m: "廚房", cat: "空間與設備" },
+          { id: 'L4_2', article: "das", w: "Leitungswasser", m: "自來水", cat: "其他用品" },
+          { id: 'L4_3', article: "die", w: "Kaffeekanne", m: "咖啡壺", cat: "壺與容器" },
+          { id: 'L4_4', article: "die", w: "Teekanne", m: "茶壺", cat: "壺與容器" },
+          { id: 'L4_5', article: "das", w: "Glas", plural: "Gläser", m: "玻璃杯", cat: "餐具與器皿" },
+          { id: 'L4_6', article: "die", w: "Tasse", m: "咖啡杯", cat: "餐具與器皿" },
+          { id: 'L4_7', article: "die", w: "Untertasse", m: "杯墊", cat: "餐具與器皿" },
+          { id: 'L4_8', article: "die", w: "Suppentasse", m: "湯碗", cat: "餐具與器皿" },
+          { id: 'L4_9', article: "die", w: "Schüssel", plural: "Schüsseln", m: "器皿，碗 (大型)", cat: "餐具與器皿" },
+          { id: 'L4_10', article: "die", w: "Serviette", m: "餐巾紙", cat: "其他用品" },
+          { id: 'L4_11', article: "der", w: "Löffel", m: "湯匙", cat: "刀叉工具" },
+          { id: 'L4_12', article: "die", w: "Gabel", m: "叉子", cat: "刀叉工具" },
+          { id: 'L4_13', article: "das", w: "Messer", m: "餐刀", cat: "刀叉工具" },
+          { id: 'L4_14', article: "die", w: "Pfanne", m: "平底鍋", cat: "烹飪用具" },
+          { id: 'L4_15', article: "der", w: "Topf", plural: "Töpfe", m: "鍋子", cat: "烹飪用具" },
+          { id: 'L4_16', article: "der", w: "Herd", m: "爐，爐灶", cat: "廚房電器" },
+          { id: 'L4_17', article: "die", w: "Mikrowelle", m: "微波爐", cat: "廚房電器" },
+          { id: 'L4_18', article: "der", w: "Kühlschrank", m: "冰箱", cat: "廚房電器" },
+          { id: 'L4_19', article: "der", w: "Toaster", m: "烤麵包機", cat: "廚房電器" },
+          { id: 'L4_20', article: "der", w: "Ofen", m: "烤箱", cat: "廚房電器" },
+          { id: 'L4_21', article: "die", w: "Spülmaschine", plural: "-n", m: "自動洗碗機", cat: "廚房電器" },
+          { id: 'L4_22', article: "die", w: "Spüle", m: "洗水槽", cat: "空間與設備" },
+          { id: 'L4_23', article: "die", w: "Küchenwaage", plural: "-n", m: "廚房料理秤", cat: "烹飪用具" },
+          { id: 'L4_24', article: "der", w: "Teller", plural: "-", m: "盤子", cat: "餐具與器皿" },
+          { id: 'L4_25', article: "der", w: "Wasserkocher", m: "燒水器", cat: "廚房電器" },
+          { id: 'L4_26', article: "der", w: "Unterteller", m: "器皿墊", cat: "餐具與器皿" },
+          { id: 'L4_27', article: "die", w: "Kelle", m: "湯勺", cat: "烹飪用具" },
+          { id: 'L4_28', article: "die", w: "Schere", m: "剪刀", cat: "刀叉工具" },
+          { id: 'L4_29', article: "der", w: "Dosenöffner", m: "開罐器", cat: "刀叉工具" },
+          { id: 'L4_30', article: "der", w: "Korkenzieher", m: "螺旋形開瓶器", cat: "刀叉工具" },
+          { id: 'L4_31', article: "der", w: "Kochkessel", m: "飯鍋", cat: "烹飪用具" },
+          { id: 'L4_32', article: "der", w: "Wasserkessel", m: "水壺", cat: "壺與容器" }
+        ]
       }
     ];
 
     const playGermanAudio = (text) => {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
+        // 遇到有複數標註逗號的，只唸第一個單字
         const cleanWord = text.split('/')[0].split(',')[0].trim();
         const utter = new SpeechSynthesisUtterance(cleanWord);
         utter.lang = 'de-DE';
@@ -224,7 +255,9 @@
               pool.push({ id: `${item.id}_b`, parentId: item.id, word: item.w2, meaning: item.m2, info: `反義: ${item.w1} (${item.m1})` });
             } else {
               const fullWord = item.article ? `${item.article} ${item.w}` : item.w;
-              pool.push({ id: item.id, parentId: item.id, word: fullWord, meaning: item.m, info: `分類: ${item.cat}` });
+              let infoStr = `分類: ${item.cat}`;
+              if (item.plural) infoStr += ` | 複數型態: ${item.plural}`;
+              pool.push({ id: item.id, parentId: item.id, word: fullWord, meaning: item.m, info: infoStr });
             }
           });
         });
@@ -378,7 +411,15 @@
                 </div>
                 <button onClick={() => playGermanAudio(fullWord)} className="text-sky-400 hover:text-white transition p-1.5 bg-sky-500/10 hover:bg-sky-500/20 rounded-lg">🔊</button>
               </div>
-              <div className="text-sm text-amber-300 font-medium">{item.m}</div>
+              <div>
+                <div className="text-sm text-amber-300 font-medium">{item.m}</div>
+                {/* 若該單字有複數型態，顯示在中文翻譯下方 */}
+                {item.plural && (
+                  <div className="text-xs text-slate-400 mt-1.5 border-t border-slate-700/50 pt-1.5">
+                    複數: <span className="text-slate-300 font-semibold">{item.plural}</span>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         );
@@ -423,7 +464,7 @@
                     : 'bg-[#131c31] text-amber-500/70 border border-[#23324d] hover:bg-slate-800'
                 }`}
               >
-                🏆 已掌握單字跨課混合測驗 ({masteredIds.size})
+                🏆 混合測驗 ({masteredIds.size})
               </button>
             </div>
 
@@ -597,7 +638,7 @@
                           <div className="text-xs text-slate-300 leading-relaxed mt-1">
                             <div><strong className="text-white">標準德語：</strong><span className="text-sky-400 font-bold">{currentQuestion.correct.word}</span> ➔ {currentQuestion.correct.meaning}</div>
                             {currentQuestion.correct.info && (
-                              <div><strong className="text-white">補充資訊：</strong><span className="text-amber-300">{currentQuestion.correct.info}</span></div>
+                              <div><strong className="text-white">重點筆記：</strong><span className="text-amber-300">{currentQuestion.correct.info}</span></div>
                             )}
                           </div>
                         </div>
