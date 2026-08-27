@@ -1,603 +1,620 @@
-import React, { useState, useEffect, useMemo } from 'react';
-
-// --- 資料庫結構：包含 L1(形容詞)、L2(家族)、L3(國家) ---
-const LESSONS = [
-  {
-    id: 'L1',
-    title: 'Lektion 1: 常用形容詞',
-    type: 'pair', 
-    data: [
-      { id: 'L1_1', w1: "süß", m1: "甜的", w2: "bitter", m2: "苦的", cat: "感官與狀態" },
-      { id: 'L1_2', w1: "sauer", m1: "酸的", w2: "modern", m2: "新潮的", cat: "感官與狀態" },
-      { id: 'L1_3', w1: "warm", m1: "溫暖的", w2: "kalt", m2: "冷的", cat: "感官與狀態" },
-      { id: 'L1_4', w1: "frisch", m1: "新鮮的", w2: "verdorben", m2: "腐敗的", cat: "感官與狀態" },
-      { id: 'L1_5', w1: "neu", m1: "新的", w2: "alt", m2: "舊的、老的", cat: "評價與屬性" },
-      { id: 'L1_6', w1: "hell", m1: "明亮的", w2: "dunkel", m2: "暗的", cat: "感官與狀態" },
-      { id: 'L1_7', w1: "groß", m1: "大的", w2: "klein", m2: "小的", cat: "空間與尺寸" },
-      { id: 'L1_8', w1: "jung", m1: "年輕的", w2: "alt", m2: "老的", cat: "感官與狀態" },
-      { id: 'L1_9', w1: "schnell", m1: "快的", w2: "langsam", m2: "慢的", cat: "動態與速度" },
-      { id: 'L1_10', w1: "lustig / interessant", m1: "有趣的", w2: "langweilig", m2: "無聊乏味的", cat: "心理與性格" },
-      { id: 'L1_11', w1: "lang", m1: "長的", w2: "kurz", m2: "短的", cat: "空間與尺寸" },
-      { id: 'L1_12', w1: "reich", m1: "富有的", w2: "arm", m2: "窮的", cat: "評價與屬性" },
-      { id: 'L1_13', w1: "breit", m1: "寬廣的", w2: "schmal", m2: "狹窄的", cat: "空間與尺寸" },
-      { id: 'L1_14', w1: "gut", m1: "好的", w2: "schlecht", m2: "壞的", cat: "評價與屬性" },
-      { id: 'L1_15', w1: "klug", m1: "聰明的", w2: "dumm", m2: "愚笨的", cat: "心理與性格" },
-      { id: 'L1_16', w1: "billig", m1: "便宜的", w2: "teuer", m2: "貴的", cat: "評價與屬性" },
-      { id: 'L1_17', w1: "fleißig", m1: "勤勞的", w2: "faul", m2: "懶惰的", cat: "心理與性格" },
-      { id: 'L1_18', w1: "dünn", m1: "薄的", w2: "dick", m2: "厚的", cat: "空間與尺寸" },
-      { id: 'L1_19', w1: "dick", m1: "胖的", w2: "schlank", m2: "苗條的", cat: "空間與尺寸" },
-      { id: 'L1_20', w1: "ruhig", m1: "安靜的", w2: "nervös", m2: "緊張的", cat: "心理與性格" },
-      { id: 'L1_21', w1: "freundlich", m1: "友善的", w2: "unfreundlich", m2: "不友善的", cat: "心理與性格" },
-      { id: 'L1_22', w1: "mutig", m1: "勇敢的", w2: "feig", m2: "膽小懦弱的", cat: "心理與性格" },
-      { id: 'L1_23', w1: "weiß", m1: "白的", w2: "schwarz", m2: "黑的", cat: "感官與狀態" },
-      { id: 'L1_24', w1: "hungrig", m1: "餓的", w2: "satt", m2: "飽的", cat: "感官與狀態" },
-      { id: 'L1_25', w1: "wach", m1: "清醒的", w2: "müde", m2: "疲累的", cat: "感官與狀態" },
-      { id: 'L1_26', w1: "sparsam", m1: "簡樸節儉的", w2: "luxuriös", m2: "華麗奢侈的", cat: "評價與屬性" },
-      { id: 'L1_27', w1: "hoch", m1: "高的", w2: "niedrig", m2: "低的", cat: "空間與尺寸" },
-      { id: 'L1_28', w1: "leicht", m1: "輕的、簡單的", w2: "schwer", m2: "重的、困難的", cat: "評價與屬性" },
-      { id: 'L1_29', w1: "schön", m1: "美麗的", w2: "hässlich", m2: "醜陋的", cat: "評價與屬性" },
-      { id: 'L1_30', w1: "voll", m1: "裝滿的", w2: "leer", m2: "空空的", cat: "空間與尺寸" },
-      { id: 'L1_31', w1: "einfach", m1: "簡單單純的", w2: "schwierig / kompliziert", m2: "困難複雜的", cat: "評價與屬性" },
-      { id: 'L1_32', w1: "leise", m1: "小聲的", w2: "laut", m2: "大聲的", cat: "感官與狀態" },
-      { id: 'L1_33', w1: "weich", m1: "柔軟的", w2: "hart", m2: "硬邦邦的", cat: "感官與狀態" },
-      { id: 'L1_34', w1: "still", m1: "寧靜的", w2: "laut", m2: "吵鬧的", cat: "感官與狀態" },
-      { id: 'L1_35', w1: "feucht / nass", m1: "潮濕的", w2: "trocken", m2: "乾燥的", cat: "感官與狀態" },
-      { id: 'L1_36', w1: "weit", m1: "遼闊遙遠的", w2: "eng / nah", m2: "窄小/近的", cat: "空間與尺寸" },
-      { id: 'L1_37', w1: "rund", m1: "圓的", w2: "eckig", m2: "有角的", cat: "空間與尺寸" },
-      { id: 'L1_38', w1: "gesund", m1: "健康的", w2: "krank", m2: "生病的", cat: "感官與狀態" },
-      { id: 'L1_39', w1: "richtig", m1: "正確的", w2: "falsch", m2: "錯誤的", cat: "評價與屬性" },
-      { id: 'L1_40', w1: "reichlich", m1: "充裕豐富的", w2: "elend", m2: "窮苦貧困的", cat: "評價與屬性" },
-      { id: 'L1_41', w1: "geduldig", m1: "有耐心的", w2: "ungeduldig", m2: "急躁性急的", cat: "心理與性格" },
-      { id: 'L1_42', w1: "stark", m1: "強壯的", w2: "schwach", m2: "虛弱的", cat: "感官與狀態" },
-      { id: 'L1_43', w1: "reif", m1: "成熟的", w2: "unreif", m2: "未熟稚嫩的", cat: "感官與狀態" },
-      { id: 'L1_44', w1: "gelernt", m1: "熟練的", w2: "ungelernt", m2: "不熟練的", cat: "評價與屬性" },
-      { id: 'L1_45', w1: "angenehm", m1: "宜人舒服的", w2: "unangenehm", m2: "不適難受的", cat: "感官與狀態" },
-      { id: 'L1_46', w1: "bequem", m1: "自在舒適的", w2: "unbequem", m2: "不舒適的", cat: "感官與狀態" },
-      { id: 'L1_47', w1: "viel", m1: "多的", w2: "wenig", m2: "少的", cat: "空間與尺寸" },
-      { id: 'L1_48', w1: "meist", m1: "最多的", w2: "mindest", m2: "最少的", cat: "空間與尺寸" },
-      { id: 'L1_49', w1: "klar / heiter", m1: "晴朗的", w2: "bedeckt", m2: "陰天多雲的", cat: "感官與狀態" }
-    ]
-  },
-  {
-    id: 'L2',
-    title: 'Lektion 2: 家族 (Familie)',
-    type: 'single',
-    data: [
-      { id: 'L2_1', article: "die", w: "Mutter", m: "媽媽", cat: "核心家族" },
-      { id: 'L2_2', article: "der", w: "Vater", m: "爸爸", cat: "核心家族" },
-      { id: 'L2_3', article: "die", w: "Schwester", m: "姊姊、妹妹", cat: "核心家族" },
-      { id: 'L2_4', article: "der", w: "Bruder", m: "哥哥、弟弟", cat: "核心家族" },
-      { id: 'L2_5', article: "die", w: "Tante", m: "姑姑、阿姨", cat: "旁系家族" },
-      { id: 'L2_6', article: "der", w: "Onkel", m: "叔叔、伯伯、舅舅", cat: "旁系家族" },
-      { id: 'L2_7', article: "die", w: "Großmutter", m: "奶奶，祖母", cat: "核心家族" },
-      { id: 'L2_8', article: "der", w: "Großvater", m: "爺爺，祖父", cat: "核心家族" },
-      { id: 'L2_9', article: "die", w: "Großtante", m: "嬸婆，姨婆", cat: "旁系家族" },
-      { id: 'L2_10', article: "der", w: "Großonkel", m: "叔公，伯父", cat: "旁系家族" },
-      { id: 'L2_11', article: "die", w: "Urgroßmutter", m: "曾祖母", cat: "核心家族" },
-      { id: 'L2_12', article: "der", w: "Urgroßvater", m: "曾祖父", cat: "核心家族" },
-      { id: 'L2_13', article: "die", w: "Cousine / Kusine", m: "堂（表）姊妹", cat: "旁系家族" },
-      { id: 'L2_14', article: "der", w: "Cousin", m: "堂（表）兄弟", cat: "旁系家族" },
-      { id: 'L2_15', article: "die", w: "Nichte", m: "姪女", cat: "旁系家族" },
-      { id: 'L2_16', article: "der", w: "Neffe", m: "姪子", cat: "旁系家族" },
-      { id: 'L2_17', article: "der", w: "Enkel", m: "孫子", cat: "核心家族" },
-      { id: 'L2_18', article: "die", w: "Enkelin", m: "孫女", cat: "核心家族" },
-      { id: 'L2_19', article: "die", w: "Urenkelin", m: "曾孫女", cat: "核心家族" },
-      { id: 'L2_20', article: "der", w: "Urenkel", m: "曾孫子", cat: "核心家族" },
-      { id: 'L2_21', article: "die", w: "Ehefrau", m: "妻子", cat: "姻親家族" },
-      { id: 'L2_22', article: "der", w: "Ehemann", m: "丈夫", cat: "姻親家族" },
-      { id: 'L2_23', article: "die", w: "Schwiegermutter", m: "婆婆、丈母娘", cat: "姻親家族" },
-      { id: 'L2_24', article: "der", w: "Schwiegervater", m: "公公、丈人", cat: "姻親家族" },
-      { id: 'L2_25', article: "die", w: "Schwägerin", m: "嫂嫂、小姑", cat: "姻親家族" },
-      { id: 'L2_26', article: "der", w: "Schwager", m: "妹夫、姊夫", cat: "姻親家族" },
-      { id: 'L2_27', article: "die", w: "Schwiegertochter", m: "媳婦", cat: "姻親家族" },
-      { id: 'L2_28', article: "der", w: "Schwiegersohn", m: "女婿", cat: "姻親家族" }
-    ]
-  },
-  {
-    id: 'L3',
-    title: 'Lektion 3: 國家 (Länder)',
-    type: 'single',
-    data: [
-      { id: 'L3_1', article: "", w: "Ägypten", m: "埃及", cat: "無冠詞 (中性)" },
-      { id: 'L3_2', article: "", w: "Brasilien", m: "巴西", cat: "無冠詞 (中性)" },
-      { id: 'L3_3', article: "", w: "Chile", m: "智利", cat: "無冠詞 (中性)" },
-      { id: 'L3_4', article: "", w: "China", m: "中國", cat: "無冠詞 (中性)" },
-      { id: 'L3_5', article: "", w: "Dänemark", m: "丹麥", cat: "無冠詞 (中性)" },
-      { id: 'L3_6', article: "", w: "Deutschland", m: "德國", cat: "無冠詞 (中性)" },
-      { id: 'L3_7', article: "", w: "England", m: "英國", cat: "無冠詞 (中性)" },
-      { id: 'L3_8', article: "", w: "Finnland", m: "芬蘭", cat: "無冠詞 (中性)" },
-      { id: 'L3_9', article: "", w: "Frankreich", m: "法國", cat: "無冠詞 (中性)" },
-      { id: 'L3_10', article: "", w: "Griechenland", m: "希臘", cat: "無冠詞 (中性)" },
-      { id: 'L3_11', article: "", w: "Japan", m: "日本", cat: "無冠詞 (中性)" },
-      { id: 'L3_12', article: "", w: "Indien", m: "印度", cat: "無冠詞 (中性)" },
-      { id: 'L3_13', article: "der", w: "Irak", m: "伊拉克", cat: "陽性 (der)" },
-      { id: 'L3_14', article: "", w: "Italien", m: "義大利", cat: "無冠詞 (中性)" },
-      { id: 'L3_15', article: "", w: "Kanada", m: "加拿大", cat: "無冠詞 (中性)" },
-      { id: 'L3_16', article: "", w: "Korea", m: "韓國", cat: "無冠詞 (中性)" },
-      { id: 'L3_17', article: "", w: "Kroatien", m: "克羅埃西亞", cat: "無冠詞 (中性)" },
-      { id: 'L3_18', article: "die", w: "Mongolei", m: "蒙古", cat: "陰性 (die)" },
-      { id: 'L3_19', article: "die", w: "Niederlande", m: "荷蘭", cat: "複數 (die)" },
-      { id: 'L3_20', article: "", w: "Norwegen", m: "挪威", cat: "無冠詞 (中性)" },
-      { id: 'L3_21', article: "", w: "Österreich", m: "奧地利", cat: "無冠詞 (中性)" },
-      { id: 'L3_22', article: "", w: "Polen", m: "波蘭", cat: "無冠詞 (中性)" },
-      { id: 'L3_23', article: "", w: "Portugal", m: "葡萄牙", cat: "無冠詞 (中性)" },
-      { id: 'L3_24', article: "", w: "Rumänien", m: "羅馬尼亞", cat: "無冠詞 (中性)" },
-      { id: 'L3_25', article: "", w: "Russland", m: "俄羅斯", cat: "無冠詞 (中性)" },
-      { id: 'L3_26', article: "", w: "Schweden", m: "瑞典", cat: "無冠詞 (中性)" },
-      { id: 'L3_27', article: "die", w: "Schweiz", m: "瑞士", cat: "陰性 (die)" },
-      { id: 'L3_28', article: "", w: "Serbien", m: "塞爾維亞", cat: "無冠詞 (中性)" },
-      { id: 'L3_29', article: "", w: "Singapur", m: "新加坡", cat: "無冠詞 (中性)" },
-      { id: 'L3_30', article: "die", w: "Slowakei", m: "斯洛伐克", cat: "陰性 (die)" },
-      { id: 'L3_31', article: "", w: "Slowenien", m: "斯洛維尼亞", cat: "無冠詞 (中性)" },
-      { id: 'L3_32', article: "", w: "Spanien", m: "西班牙", cat: "無冠詞 (中性)" },
-      { id: 'L3_33', article: "der", w: "Sudan", m: "蘇丹", cat: "陽性 (der)" },
-      { id: 'L3_34', article: "", w: "Taiwan", m: "台灣", cat: "無冠詞 (中性)" },
-      { id: 'L3_35', article: "", w: "Thailand", m: "泰國", cat: "無冠詞 (中性)" },
-      { id: 'L3_36', article: "", w: "Tschechien", m: "捷克", cat: "無冠詞 (中性)" },
-      { id: 'L3_37', article: "die", w: "Türkei", m: "土耳其", cat: "陰性 (die)" },
-      { id: 'L3_38', article: "die", w: "Ukraine", m: "烏克蘭", cat: "陰性 (die)" },
-      { id: 'L3_39', article: "", w: "Ungarn", m: "匈牙利", cat: "無冠詞 (中性)" },
-      { id: 'L3_40', article: "die", w: "USA", m: "美國", cat: "複數 (die)" },
-      { id: 'L3_41', article: "", w: "Vietnam", m: "越南", cat: "無冠詞 (中性)" },
-      { id: 'L3_42', article: "der", w: "Iran", m: "伊朗", cat: "陽性 (der)" }
-    ]
-  }
-];
-
-// 發音輔助函式
-const playGermanAudio = (text) => {
-  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-    const cleanWord = text.split('/')[0].split(',')[0].trim();
-    const utter = new SpeechSynthesisUtterance(cleanWord);
-    utter.lang = 'de-DE';
-    utter.rate = 0.85;
-    window.speechSynthesis.speak(utter);
-  }
-};
-
-export default function App() {
-  const [activeTab, setActiveTab] = useState('L1'); // 切換預設分頁
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCat, setSelectedCat] = useState('all');
-  const [viewFilter, setViewFilter] = useState('all');
-  const [masteredIds, setMasteredIds] = useState(() => {
-    try {
-      const saved = localStorage.getItem('de_vocab_mastered');
-      return saved ? new Set(JSON.parse(saved)) : new Set();
-    } catch(e) { return new Set(); }
-  });
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <!-- 這行是解決中文亂碼的關鍵 -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deutsch Vokabeln - 德語學習庫</title>
   
-  // 測驗系統狀態
-  const [isQuizOpen, setIsQuizOpen] = useState(false);
-  const [quizMode, setQuizMode] = useState(1); 
-  const [streak, setStreak] = useState(0);
-  const [bestStreak, setBestStreak] = useState(0);
-  const [currentQuestion, setCurrentQuestion] = useState(null);
-  const [quizFeedback, setQuizFeedback] = useState(null);
+  <!-- 引入 Tailwind CSS 處理樣式 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- 引入 React 與 ReactDOM -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  
+  <!-- 引入 Babel 讓瀏覽器可以讀懂 React 語法 -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
-  // 切換掌握狀態
-  const toggleMastered = (id) => {
-    setMasteredIds(prev => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      try { localStorage.setItem('de_vocab_mastered', JSON.stringify(Array.from(next))); } catch(e) {}
-      return next;
-    });
-  };
+  <style>
+    /* 隱藏滾動條但保留功能 */
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[#0b1120] text-slate-100 min-h-screen font-sans antialiased">
+  
+  <!-- 這是 React 應用程式掛載的容器 -->
+  <div id="root"></div>
 
-  // 取得扁平化單字陣列 (用於測驗題庫，會自動合併冠詞)
-  const getNormalizedWords = (lessonList) => {
-    let pool = [];
-    lessonList.forEach(lesson => {
-      lesson.data.forEach(item => {
-        if (lesson.type === 'pair') {
-          pool.push({ id: `${item.id}_a`, parentId: item.id, word: item.w1, meaning: item.m1, info: `反義: ${item.w2} (${item.m2})` });
-          pool.push({ id: `${item.id}_b`, parentId: item.id, word: item.w2, meaning: item.m2, info: `反義: ${item.w1} (${item.m1})` });
-        } else {
-          // 單字模式：把冠詞和單字合併，無冠詞的國家則只有單字
-          const fullWord = item.article ? `${item.article} ${item.w}` : item.w;
-          pool.push({ id: item.id, parentId: item.id, word: fullWord, meaning: item.m, info: `分類: ${item.cat}` });
-        }
+  <!-- 主要程式碼區塊 -->
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // --- 資料庫結構：包含 L1(形容詞)、L2(家族)、L3(國家) ---
+    const LESSONS = [
+      {
+        id: 'L1',
+        title: 'Lektion 1: 常用形容詞',
+        type: 'pair', 
+        data: [
+          { id: 'L1_1', w1: "süß", m1: "甜的", w2: "bitter", m2: "苦的", cat: "感官與狀態" },
+          { id: 'L1_2', w1: "sauer", m1: "酸的", w2: "modern", m2: "新潮的", cat: "感官與狀態" },
+          { id: 'L1_3', w1: "warm", m1: "溫暖的", w2: "kalt", m2: "冷的", cat: "感官與狀態" },
+          { id: 'L1_4', w1: "frisch", m1: "新鮮的", w2: "verdorben", m2: "腐敗的", cat: "感官與狀態" },
+          { id: 'L1_5', w1: "neu", m1: "新的", w2: "alt", m2: "舊的、老的", cat: "評價與屬性" },
+          { id: 'L1_6', w1: "hell", m1: "明亮的", w2: "dunkel", m2: "暗的", cat: "感官與狀態" },
+          { id: 'L1_7', w1: "groß", m1: "大的", w2: "klein", m2: "小的", cat: "空間與尺寸" },
+          { id: 'L1_8', w1: "jung", m1: "年輕的", w2: "alt", m2: "老的", cat: "感官與狀態" },
+          { id: 'L1_9', w1: "schnell", m1: "快的", w2: "langsam", m2: "慢的", cat: "動態與速度" },
+          { id: 'L1_10', w1: "lustig / interessant", m1: "有趣的", w2: "langweilig", m2: "無聊乏味的", cat: "心理與性格" },
+          { id: 'L1_11', w1: "lang", m1: "長的", w2: "kurz", m2: "短的", cat: "空間與尺寸" },
+          { id: 'L1_12', w1: "reich", m1: "富有的", w2: "arm", m2: "窮的", cat: "評價與屬性" },
+          { id: 'L1_13', w1: "breit", m1: "寬廣的", w2: "schmal", m2: "狹窄的", cat: "空間與尺寸" },
+          { id: 'L1_14', w1: "gut", m1: "好的", w2: "schlecht", m2: "壞的", cat: "評價與屬性" },
+          { id: 'L1_15', w1: "klug", m1: "聰明的", w2: "dumm", m2: "愚笨的", cat: "心理與性格" },
+          { id: 'L1_16', w1: "billig", m1: "便宜的", w2: "teuer", m2: "貴的", cat: "評價與屬性" },
+          { id: 'L1_17', w1: "fleißig", m1: "勤勞的", w2: "faul", m2: "懶惰的", cat: "心理與性格" },
+          { id: 'L1_18', w1: "dünn", m1: "薄的", w2: "dick", m2: "厚的", cat: "空間與尺寸" },
+          { id: 'L1_19', w1: "dick", m1: "胖的", w2: "schlank", m2: "苗條的", cat: "空間與尺寸" },
+          { id: 'L1_20', w1: "ruhig", m1: "安靜的", w2: "nervös", m2: "緊張的", cat: "心理與性格" },
+          { id: 'L1_21', w1: "freundlich", m1: "友善的", w2: "unfreundlich", m2: "不友善的", cat: "心理與性格" },
+          { id: 'L1_22', w1: "mutig", m1: "勇敢的", w2: "feig", m2: "膽小懦弱的", cat: "心理與性格" },
+          { id: 'L1_23', w1: "weiß", m1: "白的", w2: "schwarz", m2: "黑的", cat: "感官與狀態" },
+          { id: 'L1_24', w1: "hungrig", m1: "餓的", w2: "satt", m2: "飽的", cat: "感官與狀態" },
+          { id: 'L1_25', w1: "wach", m1: "清醒的", w2: "müde", m2: "疲累的", cat: "感官與狀態" },
+          { id: 'L1_26', w1: "sparsam", m1: "簡樸節儉的", w2: "luxuriös", m2: "華麗奢侈的", cat: "評價與屬性" },
+          { id: 'L1_27', w1: "hoch", m1: "高的", w2: "niedrig", m2: "低的", cat: "空間與尺寸" },
+          { id: 'L1_28', w1: "leicht", m1: "輕的、簡單的", w2: "schwer", m2: "重的、困難的", cat: "評價與屬性" },
+          { id: 'L1_29', w1: "schön", m1: "美麗的", w2: "hässlich", m2: "醜陋的", cat: "評價與屬性" },
+          { id: 'L1_30', w1: "voll", m1: "裝滿的", w2: "leer", m2: "空空的", cat: "空間與尺寸" },
+          { id: 'L1_31', w1: "einfach", m1: "簡單單純的", w2: "schwierig / kompliziert", m2: "困難複雜的", cat: "評價與屬性" },
+          { id: 'L1_32', w1: "leise", m1: "小聲的", w2: "laut", m2: "大聲的", cat: "感官與狀態" },
+          { id: 'L1_33', w1: "weich", m1: "柔軟的", w2: "hart", m2: "硬邦邦的", cat: "感官與狀態" },
+          { id: 'L1_34', w1: "still", m1: "寧靜的", w2: "laut", m2: "吵鬧的", cat: "感官與狀態" },
+          { id: 'L1_35', w1: "feucht / nass", m1: "潮濕的", w2: "trocken", m2: "乾燥的", cat: "感官與狀態" },
+          { id: 'L1_36', w1: "weit", m1: "遼闊遙遠的", w2: "eng / nah", m2: "窄小/近的", cat: "空間與尺寸" },
+          { id: 'L1_37', w1: "rund", m1: "圓的", w2: "eckig", m2: "有角的", cat: "空間與尺寸" },
+          { id: 'L1_38', w1: "gesund", m1: "健康的", w2: "krank", m2: "生病的", cat: "感官與狀態" },
+          { id: 'L1_39', w1: "richtig", m1: "正確的", w2: "falsch", m2: "錯誤的", cat: "評價與屬性" },
+          { id: 'L1_40', w1: "reichlich", m1: "充裕豐富的", w2: "elend", m2: "窮苦貧困的", cat: "評價與屬性" },
+          { id: 'L1_41', w1: "geduldig", m1: "有耐心的", w2: "ungeduldig", m2: "急躁性急的", cat: "心理與性格" },
+          { id: 'L1_42', w1: "stark", m1: "強壯的", w2: "schwach", m2: "虛弱的", cat: "感官與狀態" },
+          { id: 'L1_43', w1: "reif", m1: "成熟的", w2: "unreif", m2: "未熟稚嫩的", cat: "感官與狀態" },
+          { id: 'L1_44', w1: "gelernt", m1: "熟練的", w2: "ungelernt", m2: "不熟練的", cat: "評價與屬性" },
+          { id: 'L1_45', w1: "angenehm", m1: "宜人舒服的", w2: "unangenehm", m2: "不適難受的", cat: "感官與狀態" },
+          { id: 'L1_46', w1: "bequem", m1: "自在舒適的", w2: "unbequem", m2: "不舒適的", cat: "感官與狀態" },
+          { id: 'L1_47', w1: "viel", m1: "多的", w2: "wenig", m2: "少的", cat: "空間與尺寸" },
+          { id: 'L1_48', w1: "meist", m1: "最多的", w2: "mindest", m2: "最少的", cat: "空間與尺寸" },
+          { id: 'L1_49', w1: "klar / heiter", m1: "晴朗的", w2: "bedeckt", m2: "陰天多雲的", cat: "感官與狀態" }
+        ]
+      },
+      {
+        id: 'L2',
+        title: 'Lektion 2: 家族 (Familie)',
+        type: 'single',
+        data: [
+          { id: 'L2_1', article: "die", w: "Mutter", m: "媽媽", cat: "核心家族" },
+          { id: 'L2_2', article: "der", w: "Vater", m: "爸爸", cat: "核心家族" },
+          { id: 'L2_3', article: "die", w: "Schwester", m: "姊姊、妹妹", cat: "核心家族" },
+          { id: 'L2_4', article: "der", w: "Bruder", m: "哥哥、弟弟", cat: "核心家族" },
+          { id: 'L2_5', article: "die", w: "Tante", m: "姑姑、阿姨", cat: "旁系家族" },
+          { id: 'L2_6', article: "der", w: "Onkel", m: "叔叔、伯伯、舅舅", cat: "旁系家族" },
+          { id: 'L2_7', article: "die", w: "Großmutter", m: "奶奶，祖母", cat: "核心家族" },
+          { id: 'L2_8', article: "der", w: "Großvater", m: "爺爺，祖父", cat: "核心家族" },
+          { id: 'L2_9', article: "die", w: "Großtante", m: "嬸婆，姨婆", cat: "旁系家族" },
+          { id: 'L2_10', article: "der", w: "Großonkel", m: "叔公，伯父", cat: "旁系家族" },
+          { id: 'L2_11', article: "die", w: "Urgroßmutter", m: "曾祖母", cat: "核心家族" },
+          { id: 'L2_12', article: "der", w: "Urgroßvater", m: "曾祖父", cat: "核心家族" },
+          { id: 'L2_13', article: "die", w: "Cousine / Kusine", m: "堂（表）姊妹", cat: "旁系家族" },
+          { id: 'L2_14', article: "der", w: "Cousin", m: "堂（表）兄弟", cat: "旁系家族" },
+          { id: 'L2_15', article: "die", w: "Nichte", m: "姪女", cat: "旁系家族" },
+          { id: 'L2_16', article: "der", w: "Neffe", m: "姪子", cat: "旁系家族" },
+          { id: 'L2_17', article: "der", w: "Enkel", m: "孫子", cat: "核心家族" },
+          { id: 'L2_18', article: "die", w: "Enkelin", m: "孫女", cat: "核心家族" },
+          { id: 'L2_19', article: "die", w: "Urenkelin", m: "曾孫女", cat: "核心家族" },
+          { id: 'L2_20', article: "der", w: "Urenkel", m: "曾孫子", cat: "核心家族" },
+          { id: 'L2_21', article: "die", w: "Ehefrau", m: "妻子", cat: "姻親家族" },
+          { id: 'L2_22', article: "der", w: "Ehemann", m: "丈夫", cat: "姻親家族" },
+          { id: 'L2_23', article: "die", w: "Schwiegermutter", m: "婆婆、丈母娘", cat: "姻親家族" },
+          { id: 'L2_24', article: "der", w: "Schwiegervater", m: "公公、丈人", cat: "姻親家族" },
+          { id: 'L2_25', article: "die", w: "Schwägerin", m: "嫂嫂、小姑", cat: "姻親家族" },
+          { id: 'L2_26', article: "der", w: "Schwager", m: "妹夫、姊夫", cat: "姻親家族" },
+          { id: 'L2_27', article: "die", w: "Schwiegertochter", m: "媳婦", cat: "姻親家族" },
+          { id: 'L2_28', article: "der", w: "Schwiegersohn", m: "女婿", cat: "姻親家族" }
+        ]
+      },
+      {
+        id: 'L3',
+        title: 'Lektion 3: 國家 (Länder)',
+        type: 'single',
+        data: [
+          { id: 'L3_1', article: "", w: "Ägypten", m: "埃及", cat: "無冠詞 (中性)" },
+          { id: 'L3_2', article: "", w: "Brasilien", m: "巴西", cat: "無冠詞 (中性)" },
+          { id: 'L3_3', article: "", w: "Chile", m: "智利", cat: "無冠詞 (中性)" },
+          { id: 'L3_4', article: "", w: "China", m: "中國", cat: "無冠詞 (中性)" },
+          { id: 'L3_5', article: "", w: "Dänemark", m: "丹麥", cat: "無冠詞 (中性)" },
+          { id: 'L3_6', article: "", w: "Deutschland", m: "德國", cat: "無冠詞 (中性)" },
+          { id: 'L3_7', article: "", w: "England", m: "英國", cat: "無冠詞 (中性)" },
+          { id: 'L3_8', article: "", w: "Finnland", m: "芬蘭", cat: "無冠詞 (中性)" },
+          { id: 'L3_9', article: "", w: "Frankreich", m: "法國", cat: "無冠詞 (中性)" },
+          { id: 'L3_10', article: "", w: "Griechenland", m: "希臘", cat: "無冠詞 (中性)" },
+          { id: 'L3_11', article: "", w: "Japan", m: "日本", cat: "無冠詞 (中性)" },
+          { id: 'L3_12', article: "", w: "Indien", m: "印度", cat: "無冠詞 (中性)" },
+          { id: 'L3_13', article: "der", w: "Irak", m: "伊拉克", cat: "陽性 (der)" },
+          { id: 'L3_14', article: "", w: "Italien", m: "義大利", cat: "無冠詞 (中性)" },
+          { id: 'L3_15', article: "", w: "Kanada", m: "加拿大", cat: "無冠詞 (中性)" },
+          { id: 'L3_16', article: "", w: "Korea", m: "韓國", cat: "無冠詞 (中性)" },
+          { id: 'L3_17', article: "", w: "Kroatien", m: "克羅埃西亞", cat: "無冠詞 (中性)" },
+          { id: 'L3_18', article: "die", w: "Mongolei", m: "蒙古", cat: "陰性 (die)" },
+          { id: 'L3_19', article: "die", w: "Niederlande", m: "荷蘭", cat: "複數 (die)" },
+          { id: 'L3_20', article: "", w: "Norwegen", m: "挪威", cat: "無冠詞 (中性)" },
+          { id: 'L3_21', article: "", w: "Österreich", m: "奧地利", cat: "無冠詞 (中性)" },
+          { id: 'L3_22', article: "", w: "Polen", m: "波蘭", cat: "無冠詞 (中性)" },
+          { id: 'L3_23', article: "", w: "Portugal", m: "葡萄牙", cat: "無冠詞 (中性)" },
+          { id: 'L3_24', article: "", w: "Rumänien", m: "羅馬尼亞", cat: "無冠詞 (中性)" },
+          { id: 'L3_25', article: "", w: "Russland", m: "俄羅斯", cat: "無冠詞 (中性)" },
+          { id: 'L3_26', article: "", w: "Schweden", m: "瑞典", cat: "無冠詞 (中性)" },
+          { id: 'L3_27', article: "die", w: "Schweiz", m: "瑞士", cat: "陰性 (die)" },
+          { id: 'L3_28', article: "", w: "Serbien", m: "塞爾維亞", cat: "無冠詞 (中性)" },
+          { id: 'L3_29', article: "", w: "Singapur", m: "新加坡", cat: "無冠詞 (中性)" },
+          { id: 'L3_30', article: "die", w: "Slowakei", m: "斯洛伐克", cat: "陰性 (die)" },
+          { id: 'L3_31', article: "", w: "Slowenien", m: "斯洛維尼亞", cat: "無冠詞 (中性)" },
+          { id: 'L3_32', article: "", w: "Spanien", m: "西班牙", cat: "無冠詞 (中性)" },
+          { id: 'L3_33', article: "der", w: "Sudan", m: "蘇丹", cat: "陽性 (der)" },
+          { id: 'L3_34', article: "", w: "Taiwan", m: "台灣", cat: "無冠詞 (中性)" },
+          { id: 'L3_35', article: "", w: "Thailand", m: "泰國", cat: "無冠詞 (中性)" },
+          { id: 'L3_36', article: "", w: "Tschechien", m: "捷克", cat: "無冠詞 (中性)" },
+          { id: 'L3_37', article: "die", w: "Türkei", m: "土耳其", cat: "陰性 (die)" },
+          { id: 'L3_38', article: "die", w: "Ukraine", m: "烏克蘭", cat: "陰性 (die)" },
+          { id: 'L3_39', article: "", w: "Ungarn", m: "匈牙利", cat: "無冠詞 (中性)" },
+          { id: 'L3_40', article: "die", w: "USA", m: "美國", cat: "複數 (die)" },
+          { id: 'L3_41', article: "", w: "Vietnam", m: "越南", cat: "無冠詞 (中性)" },
+          { id: 'L3_42', article: "der", w: "Iran", m: "伊朗", cat: "陽性 (der)" }
+        ]
+      }
+    ];
+
+    const playGermanAudio = (text) => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const cleanWord = text.split('/')[0].split(',')[0].trim();
+        const utter = new SpeechSynthesisUtterance(cleanWord);
+        utter.lang = 'de-DE';
+        utter.rate = 0.85;
+        window.speechSynthesis.speak(utter);
+      }
+    };
+
+    function App() {
+      const [activeTab, setActiveTab] = useState('L1');
+      const [searchQuery, setSearchQuery] = useState('');
+      const [selectedCat, setSelectedCat] = useState('all');
+      const [viewFilter, setViewFilter] = useState('all');
+      const [masteredIds, setMasteredIds] = useState(() => {
+        try {
+          const saved = localStorage.getItem('de_vocab_mastered');
+          return saved ? new Set(JSON.parse(saved)) : new Set();
+        } catch(e) { return new Set(); }
       });
-    });
-    return pool;
-  };
-
-  const currentLesson = useMemo(() => LESSONS.find(l => l.id === activeTab), [activeTab]);
-  const isMasteredTab = activeTab === 'mastered_quiz';
-
-  const currentQuizPool = useMemo(() => {
-    if (isMasteredTab) {
-      const allLessons = LESSONS.map(l => ({ ...l, data: l.data.filter(d => masteredIds.has(d.id)) }));
-      return getNormalizedWords(allLessons);
-    } else {
-      return getNormalizedWords([currentLesson]);
-    }
-  }, [activeTab, currentLesson, masteredIds, isMasteredTab]);
-
-  const filteredCards = useMemo(() => {
-    if (!currentLesson) return [];
-    return currentLesson.data.filter(item => {
-      const matchCat = selectedCat === 'all' || item.cat === selectedCat;
-      const isMastered = masteredIds.has(item.id);
-      const matchView = viewFilter === 'all' || (viewFilter === 'mastered' && isMastered) || (viewFilter === 'unlearned' && !isMastered);
       
-      const q = searchQuery.toLowerCase().trim();
-      let matchQuery = !q;
-      if (q) {
-        if (currentLesson.type === 'pair') {
-          matchQuery = item.w1.toLowerCase().includes(q) || item.m1.includes(q) || item.w2.toLowerCase().includes(q) || item.m2.includes(q);
+      const [isQuizOpen, setIsQuizOpen] = useState(false);
+      const [quizMode, setQuizMode] = useState(1); 
+      const [streak, setStreak] = useState(0);
+      const [bestStreak, setBestStreak] = useState(0);
+      const [currentQuestion, setCurrentQuestion] = useState(null);
+      const [quizFeedback, setQuizFeedback] = useState(null);
+
+      const toggleMastered = (id) => {
+        setMasteredIds(prev => {
+          const next = new Set(prev);
+          if (next.has(id)) next.delete(id);
+          else next.add(id);
+          try { localStorage.setItem('de_vocab_mastered', JSON.stringify(Array.from(next))); } catch(e) {}
+          return next;
+        });
+      };
+
+      const getNormalizedWords = (lessonList) => {
+        let pool = [];
+        lessonList.forEach(lesson => {
+          lesson.data.forEach(item => {
+            if (lesson.type === 'pair') {
+              pool.push({ id: `${item.id}_a`, parentId: item.id, word: item.w1, meaning: item.m1, info: `反義: ${item.w2} (${item.m2})` });
+              pool.push({ id: `${item.id}_b`, parentId: item.id, word: item.w2, meaning: item.m2, info: `反義: ${item.w1} (${item.m1})` });
+            } else {
+              const fullWord = item.article ? `${item.article} ${item.w}` : item.w;
+              pool.push({ id: item.id, parentId: item.id, word: fullWord, meaning: item.m, info: `分類: ${item.cat}` });
+            }
+          });
+        });
+        return pool;
+      };
+
+      const currentLesson = useMemo(() => LESSONS.find(l => l.id === activeTab), [activeTab]);
+      const isMasteredTab = activeTab === 'mastered_quiz';
+
+      const currentQuizPool = useMemo(() => {
+        if (isMasteredTab) {
+          const allLessons = LESSONS.map(l => ({ ...l, data: l.data.filter(d => masteredIds.has(d.id)) }));
+          return getNormalizedWords(allLessons);
         } else {
-          matchQuery = item.w.toLowerCase().includes(q) || item.m.includes(q) || (item.article && item.article.toLowerCase().includes(q));
+          return getNormalizedWords([currentLesson]);
         }
-      }
-      return matchCat && matchView && matchQuery;
-    });
-  }, [currentLesson, selectedCat, viewFilter, searchQuery, masteredIds]);
+      }, [activeTab, currentLesson, masteredIds, isMasteredTab]);
 
-  const categories = useMemo(() => {
-    if (!currentLesson) return [];
-    return ['all', ...Array.from(new Set(currentLesson.data.map(d => d.cat)))];
-  }, [currentLesson]);
+      const filteredCards = useMemo(() => {
+        if (!currentLesson) return [];
+        return currentLesson.data.filter(item => {
+          const matchCat = selectedCat === 'all' || item.cat === selectedCat;
+          const isMastered = masteredIds.has(item.id);
+          const matchView = viewFilter === 'all' || (viewFilter === 'mastered' && isMastered) || (viewFilter === 'unlearned' && !isMastered);
+          
+          const q = searchQuery.toLowerCase().trim();
+          let matchQuery = !q;
+          if (q) {
+            if (currentLesson.type === 'pair') {
+              matchQuery = item.w1.toLowerCase().includes(q) || item.m1.includes(q) || item.w2.toLowerCase().includes(q) || item.m2.includes(q);
+            } else {
+              matchQuery = item.w.toLowerCase().includes(q) || item.m.includes(q) || (item.article && item.article.toLowerCase().includes(q));
+            }
+          }
+          return matchCat && matchView && matchQuery;
+        });
+      }, [currentLesson, selectedCat, viewFilter, searchQuery, masteredIds]);
 
-  // --- 測驗生成邏輯 ---
-  const generateNewQuestion = () => {
-    setQuizFeedback(null);
-    if (currentQuizPool.length < 4) return;
+      const categories = useMemo(() => {
+        if (!currentLesson) return [];
+        return ['all', ...Array.from(new Set(currentLesson.data.map(d => d.cat)))];
+      }, [currentLesson]);
 
-    const correct = currentQuizPool[Math.floor(Math.random() * currentQuizPool.length)];
-    const distractors = [];
-    const used = new Set([correct.word, correct.meaning]);
+      const generateNewQuestion = () => {
+        setQuizFeedback(null);
+        if (currentQuizPool.length < 4) return;
 
-    while (distractors.length < 3) {
-      const cand = currentQuizPool[Math.floor(Math.random() * currentQuizPool.length)];
-      if (!used.has(cand.word) && !used.has(cand.meaning)) {
-        used.add(cand.word);
-        used.add(cand.meaning);
-        distractors.push(cand);
-      }
-    }
+        const correct = currentQuizPool[Math.floor(Math.random() * currentQuizPool.length)];
+        const distractors = [];
+        const used = new Set([correct.word, correct.meaning]);
 
-    const options = [correct, ...distractors].sort(() => Math.random() - 0.5);
-    setCurrentQuestion({ correct, options });
+        while (distractors.length < 3) {
+          const cand = currentQuizPool[Math.floor(Math.random() * currentQuizPool.length)];
+          if (!used.has(cand.word) && !used.has(cand.meaning)) {
+            used.add(cand.word);
+            used.add(cand.meaning);
+            distractors.push(cand);
+          }
+        }
 
-    if (quizMode === 2) {
-      setTimeout(() => playGermanAudio(correct.word), 300);
-    }
-  };
+        const options = [correct, ...distractors].sort(() => Math.random() - 0.5);
+        setCurrentQuestion({ correct, options });
 
-  const openQuiz = (mode = 1) => {
-    if (currentQuizPool.length < 4) {
-      alert("題庫單字量不足 4 個，無法進行測驗！\n（若為混合測驗，請確保您已掌握至少 4 個單字）");
-      return;
-    }
-    setQuizMode(mode);
-    setIsQuizOpen(true);
-    setTimeout(generateNewQuestion, 50);
-  };
+        if (quizMode === 2) {
+          setTimeout(() => playGermanAudio(correct.word), 300);
+        }
+      };
 
-  const switchMode = (mode) => {
-    setQuizMode(mode);
-    setTimeout(generateNewQuestion, 0);
-  };
+      const openQuiz = (mode = 1) => {
+        if (currentQuizPool.length < 4) {
+          alert("題庫單字量不足 4 個，無法進行測驗！\n（若為混合測驗，請確保您已掌握至少 4 個單字）");
+          return;
+        }
+        setQuizMode(mode);
+        setIsQuizOpen(true);
+        setTimeout(generateNewQuestion, 50);
+      };
 
-  const handleAnswer = (option) => {
-    if (quizFeedback || !currentQuestion) return;
-    const isCorrect = option.id === currentQuestion.correct.id;
-    playGermanAudio(currentQuestion.correct.word);
+      const switchMode = (mode) => {
+        setQuizMode(mode);
+        setTimeout(generateNewQuestion, 0);
+      };
 
-    if (isCorrect) {
-      const nextStreak = streak + 1;
-      setStreak(nextStreak);
-      if (nextStreak > bestStreak) setBestStreak(nextStreak);
-    } else {
-      setStreak(0);
-    }
+      const handleAnswer = (option) => {
+        if (quizFeedback || !currentQuestion) return;
+        const isCorrect = option.id === currentQuestion.correct.id;
+        playGermanAudio(currentQuestion.correct.word);
 
-    setQuizFeedback({ isCorrect, selectedId: option.id });
-  };
+        if (isCorrect) {
+          const nextStreak = streak + 1;
+          setStreak(nextStreak);
+          if (nextStreak > bestStreak) setBestStreak(nextStreak);
+        } else {
+          setStreak(0);
+        }
 
-  // --- UI 元件 ---
-  const renderPairCard = (item, isMastered) => (
-    <div key={item.id} className={`bg-[#131c31] border ${isMastered ? 'border-emerald-500/50' : 'border-[#23324d]'} rounded-2xl p-4 transition-all hover:border-slate-500 hover:shadow-lg flex flex-col justify-between gap-3`}>
-      <div className="flex items-center justify-between">
-        <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-[#0a101d] text-slate-400 border border-[#23324d]">{item.cat}</span>
-        <button onClick={() => toggleMastered(item.id)} className={`text-xs px-2.5 py-1 rounded-lg border transition-all flex items-center gap-1.5 ${isMastered ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-[#0a101d] text-slate-400 border-[#23324d] hover:text-white'}`}>
-          <span>{isMastered ? '已掌握' : '未掌握'}</span>
-        </button>
-      </div>
-      <div className="grid grid-cols-2 gap-2 bg-[#0a101d] p-3 rounded-xl border border-slate-800 items-center">
-        <div className="space-y-0.5 pr-2 border-r border-slate-800">
-          <div className="flex items-center gap-1.5">
-            <span className="text-base font-bold text-sky-400 tracking-tight leading-tight">{item.w1}</span>
-            <button onClick={() => playGermanAudio(item.w1)} className="text-slate-500 hover:text-sky-300 transition p-0.5">🔊</button>
-          </div>
-          <div className="text-xs text-slate-400">{item.m1}</div>
-        </div>
-        <div className="space-y-0.5 pl-2 text-right">
-          <div className="flex items-center justify-end gap-1.5">
-            <button onClick={() => playGermanAudio(item.w2)} className="text-slate-500 hover:text-amber-300 transition p-0.5">🔊</button>
-            <span className="text-base font-bold text-amber-300 tracking-tight leading-tight">{item.w2}</span>
-          </div>
-          <div className="text-xs text-slate-400">{item.m2}</div>
-        </div>
-      </div>
-    </div>
-  );
+        setQuizFeedback({ isCorrect, selectedId: option.id });
+      };
 
-  const renderSingleCard = (item, isMastered) => {
-    // 組合完整的字以供發音 (包含冠詞)
-    const fullWord = item.article ? `${item.article} ${item.w}` : item.w;
-    
-    return (
-      <div key={item.id} className={`bg-[#131c31] border ${isMastered ? 'border-emerald-500/50' : 'border-[#23324d]'} rounded-2xl p-4 transition-all hover:border-slate-500 hover:shadow-lg flex flex-col justify-between gap-3`}>
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-[#0a101d] text-slate-400 border border-[#23324d]">{item.cat}</span>
-          <button onClick={() => toggleMastered(item.id)} className={`text-xs px-2.5 py-1 rounded-lg border transition-all flex items-center gap-1.5 ${isMastered ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-[#0a101d] text-slate-400 border-[#23324d] hover:text-white'}`}>
-            <span>{isMastered ? '已掌握' : '未掌握'}</span>
-          </button>
-        </div>
-        <div className="bg-[#0a101d] p-4 rounded-xl border border-slate-800 flex flex-col gap-2">
+      const renderPairCard = (item, isMastered) => (
+        <div key={item.id} className={`bg-[#131c31] border ${isMastered ? 'border-emerald-500/50' : 'border-[#23324d]'} rounded-2xl p-4 transition-all hover:border-slate-500 hover:shadow-lg flex flex-col justify-between gap-3`}>
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              {item.article && (
-                <span className={`text-xs font-bold px-1.5 py-0.5 rounded ${
-                  item.article === 'der' ? 'bg-blue-500/20 text-blue-400' : 
-                  item.article === 'die' && item.cat.includes('複數') ? 'bg-purple-500/20 text-purple-400' :
-                  item.article === 'die' ? 'bg-pink-500/20 text-pink-400' : 
-                  'bg-green-500/20 text-green-400'
-                }`}>
-                  {item.article}
-                </span>
-              )}
-              <span className="text-lg font-black text-white">{item.w}</span>
-            </div>
-            <button onClick={() => playGermanAudio(fullWord)} className="text-sky-400 hover:text-white transition p-1.5 bg-sky-500/10 hover:bg-sky-500/20 rounded-lg">🔊</button>
-          </div>
-          <div className="text-sm text-amber-300 font-medium">{item.m}</div>
-        </div>
-      </div>
-    );
-  };
-
-  return (
-    <div className="bg-[#0b1120] text-slate-100 min-h-screen p-3 sm:p-6 lg:p-8 select-none font-sans antialiased">
-      <div className="max-w-7xl mx-auto space-y-6">
-
-        {/* 頂部 Header */}
-        <header className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-[#23324d] pb-4 gap-4">
-          <div className="flex items-center space-x-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-500 to-sky-400 flex items-center justify-center text-white font-black text-xl shadow-lg shrink-0">
-              DE
-            </div>
-            <div>
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">Deutsch Vokabeln</h1>
-              <p className="text-xs text-slate-400 mt-1">德語單字學習庫 · 多課堂與混合測驗</p>
-            </div>
-          </div>
-        </header>
-
-        {/* 課程切換 Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 -mx-2 px-2 scrollbar-hide">
-          {LESSONS.map(lesson => (
-            <button
-              key={lesson.id}
-              onClick={() => { setActiveTab(lesson.id); setSearchQuery(''); }}
-              className={`shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${
-                activeTab === lesson.id 
-                  ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20' 
-                  : 'bg-[#131c31] text-slate-400 border border-[#23324d] hover:bg-slate-800'
-              }`}
-            >
-              {lesson.title}
-            </button>
-          ))}
-          <div className="w-px h-8 bg-slate-800 mx-1 shrink-0"></div>
-          <button
-            onClick={() => { setActiveTab('mastered_quiz'); setSearchQuery(''); }}
-            className={`shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${
-              activeTab === 'mastered_quiz' 
-                ? 'bg-gradient-to-r from-amber-500 to-orange-400 text-slate-950 shadow-lg shadow-amber-500/20' 
-                : 'bg-[#131c31] text-amber-500/70 border border-[#23324d] hover:bg-slate-800'
-            }`}
-          >
-            🏆 已掌握單字跨課混合測驗 ({masteredIds.size})
-          </button>
-        </div>
-
-        {/* 內容區塊 */}
-        {isMasteredTab ? (
-          <div className="bg-[#131c31] border border-amber-500/30 rounded-2xl p-8 text-center space-y-6 shadow-xl">
-            <div className="text-6xl">🏆</div>
-            <div>
-              <h2 className="text-2xl font-black text-white">跨課堂混合挑戰</h2>
-              <p className="text-slate-400 mt-2 text-sm max-w-lg mx-auto">
-                系統已從所有課程中，匯集了您標記為「已掌握」的 <span className="text-amber-400 font-bold">{masteredIds.size}</span> 個單字 / 詞組。<br/>
-                請點擊下方按鈕開始綜合能力測驗！
-              </p>
-            </div>
-            
-            <button 
-              onClick={() => openQuiz(1)} 
-              disabled={masteredIds.size < 4}
-              className="px-6 py-3.5 text-sm font-bold rounded-xl bg-gradient-to-r from-amber-500 to-orange-400 hover:from-amber-400 hover:to-orange-300 text-slate-950 transition-all flex items-center gap-2 shadow-lg shadow-amber-500/20 mx-auto disabled:opacity-50 disabled:grayscale"
-            >
-              {masteredIds.size >= 4 ? "🚀 啟動 4 大模式混合測驗" : "⚠️ 需要至少掌握 4 個單字才能測驗"}
+            <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-[#0a101d] text-slate-400 border border-[#23324d]">{item.cat}</span>
+            <button onClick={() => toggleMastered(item.id)} className={`text-xs px-2.5 py-1 rounded-lg border transition-all flex items-center gap-1.5 ${isMastered ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-[#0a101d] text-slate-400 border-[#23324d] hover:text-white'}`}>
+              <span>{isMastered ? '已掌握' : '未掌握'}</span>
             </button>
           </div>
-        ) : (
-          <>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between bg-[#131c31] p-3 rounded-2xl border border-[#23324d] gap-3">
-              <div className="text-sm font-semibold text-slate-300 flex items-center gap-2 px-2">
-                📖 {currentLesson.title} ({currentLesson.data.length} {currentLesson.type === 'pair' ? '組' : '個'})
+          <div className="grid grid-cols-2 gap-2 bg-[#0a101d] p-3 rounded-xl border border-slate-800 items-center">
+            <div className="space-y-0.5 pr-2 border-r border-slate-800">
+              <div className="flex items-center gap-1.5">
+                <span className="text-base font-bold text-sky-400 tracking-tight leading-tight">{item.w1}</span>
+                <button onClick={() => playGermanAudio(item.w1)} className="text-slate-500 hover:text-sky-300 transition p-0.5">🔊</button>
               </div>
-              <button 
-                onClick={() => openQuiz(1)} 
-                className="px-4 py-2 text-xs font-bold rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 transition-all flex items-center justify-center gap-2 shadow-lg"
+              <div className="text-xs text-slate-400">{item.m1}</div>
+            </div>
+            <div className="space-y-0.5 pl-2 text-right">
+              <div className="flex items-center justify-end gap-1.5">
+                <button onClick={() => playGermanAudio(item.w2)} className="text-slate-500 hover:text-amber-300 transition p-0.5">🔊</button>
+                <span className="text-base font-bold text-amber-300 tracking-tight leading-tight">{item.w2}</span>
+              </div>
+              <div className="text-xs text-slate-400">{item.m2}</div>
+            </div>
+          </div>
+        </div>
+      );
+
+      const renderSingleCard = (item, isMastered) => {
+        const fullWord = item.article ? `${item.article} ${item.w}` : item.w;
+        return (
+          <div key={item.id} className={`bg-[#131c31] border ${isMastered ? 'border-emerald-500/50' : 'border-[#23324d]'} rounded-2xl p-4 transition-all hover:border-slate-500 hover:shadow-lg flex flex-col justify-between gap-3`}>
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-[#0a101d] text-slate-400 border border-[#23324d]">{item.cat}</span>
+              <button onClick={() => toggleMastered(item.id)} className={`text-xs px-2.5 py-1 rounded-lg border transition-all flex items-center gap-1.5 ${isMastered ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-[#0a101d] text-slate-400 border-[#23324d] hover:text-white'}`}>
+                <span>{isMastered ? '已掌握' : '未掌握'}</span>
+              </button>
+            </div>
+            <div className="bg-[#0a101d] p-4 rounded-xl border border-slate-800 flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  {item.article && (
+                    <span className={`text-xs font-bold px-1.5 py-0.5 rounded ${
+                      item.article === 'der' ? 'bg-blue-500/20 text-blue-400' : 
+                      item.article === 'die' && item.cat.includes('複數') ? 'bg-purple-500/20 text-purple-400' :
+                      item.article === 'die' ? 'bg-pink-500/20 text-pink-400' : 
+                      'bg-green-500/20 text-green-400'
+                    }`}>
+                      {item.article}
+                    </span>
+                  )}
+                  <span className="text-lg font-black text-white">{item.w}</span>
+                </div>
+                <button onClick={() => playGermanAudio(fullWord)} className="text-sky-400 hover:text-white transition p-1.5 bg-sky-500/10 hover:bg-sky-500/20 rounded-lg">🔊</button>
+              </div>
+              <div className="text-sm text-amber-300 font-medium">{item.m}</div>
+            </div>
+          </div>
+        );
+      };
+
+      return (
+        <div className="p-3 sm:p-6 lg:p-8">
+          <div className="max-w-7xl mx-auto space-y-6">
+            
+            <header className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-[#23324d] pb-4 gap-4">
+              <div className="flex items-center space-x-3.5">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-500 to-sky-400 flex items-center justify-center text-white font-black text-xl shadow-lg shrink-0">
+                  DE
+                </div>
+                <div>
+                  <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">Deutsch Vokabeln</h1>
+                  <p className="text-xs text-slate-400 mt-1">德語單字學習庫 · 多課堂與混合測驗</p>
+                </div>
+              </div>
+            </header>
+
+            <div className="flex items-center gap-2 overflow-x-auto pb-2 -mx-2 px-2 scrollbar-hide">
+              {LESSONS.map(lesson => (
+                <button
+                  key={lesson.id}
+                  onClick={() => { setActiveTab(lesson.id); setSearchQuery(''); }}
+                  className={`shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${
+                    activeTab === lesson.id 
+                      ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20' 
+                      : 'bg-[#131c31] text-slate-400 border border-[#23324d] hover:bg-slate-800'
+                  }`}
+                >
+                  {lesson.title}
+                </button>
+              ))}
+              <div className="w-px h-8 bg-slate-800 mx-1 shrink-0"></div>
+              <button
+                onClick={() => { setActiveTab('mastered_quiz'); setSearchQuery(''); }}
+                className={`shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${
+                  activeTab === 'mastered_quiz' 
+                    ? 'bg-gradient-to-r from-amber-500 to-orange-400 text-slate-950 shadow-lg shadow-amber-500/20' 
+                    : 'bg-[#131c31] text-amber-500/70 border border-[#23324d] hover:bg-slate-800'
+                }`}
               >
-                ⚡ 本課範圍測驗
+                🏆 已掌握單字跨課混合測驗 ({masteredIds.size})
               </button>
             </div>
 
-            {/* 搜尋與過濾列 */}
-            <div className="bg-[#131c31] border border-[#23324d] p-4 rounded-2xl space-y-3.5">
-              <div className="flex flex-col md:flex-row gap-3">
-                <div className="relative flex-1">
-                  <input 
-                    type="text" 
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="搜尋本課單字或中文..." 
-                    className="w-full bg-[#0a101d] border border-[#23324d] rounded-xl py-2 pl-4 pr-4 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400 transition"
-                  />
+            {isMasteredTab ? (
+              <div className="bg-[#131c31] border border-amber-500/30 rounded-2xl p-8 text-center space-y-6 shadow-xl">
+                <div className="text-6xl">🏆</div>
+                <div>
+                  <h2 className="text-2xl font-black text-white">跨課堂混合挑戰</h2>
+                  <p className="text-slate-400 mt-2 text-sm max-w-lg mx-auto">
+                    系統已從所有課程中，匯集了您標記為「已掌握」的 <span className="text-amber-400 font-bold">{masteredIds.size}</span> 個單字 / 詞組。<br/>
+                    請點擊下方按鈕開始綜合能力測驗！
+                  </p>
                 </div>
-                <div className="flex items-center gap-1.5 shrink-0 overflow-x-auto">
-                  <button onClick={() => setViewFilter('all')} className={`px-3 py-2 text-xs rounded-xl font-medium transition shrink-0 ${viewFilter === 'all' ? 'bg-blue-600 text-white' : 'bg-[#0a101d] text-slate-300 border border-[#23324d]'}`}>全部</button>
-                  <button onClick={() => setViewFilter('unlearned')} className={`px-3 py-2 text-xs rounded-xl font-medium transition shrink-0 ${viewFilter === 'unlearned' ? 'bg-blue-600 text-white' : 'bg-[#0a101d] text-slate-300 border border-[#23324d]'}`}>未掌握</button>
-                  <button onClick={() => setViewFilter('mastered')} className={`px-3 py-2 text-xs rounded-xl font-medium transition shrink-0 ${viewFilter === 'mastered' ? 'bg-blue-600 text-white' : 'bg-[#0a101d] text-slate-300 border border-[#23324d]'}`}>已掌握</button>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-800">
-                {categories.map(cat => (
-                  <button key={cat} onClick={() => setSelectedCat(cat)} className={`px-3 py-1 text-xs rounded-lg transition font-medium ${selectedCat === cat ? 'bg-blue-600 text-white' : 'bg-[#0a101d] text-slate-300 border border-[#23324d]'}`}>
-                    {cat === 'all' ? '全部類別' : cat}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* 單字卡清單 */}
-            {filteredCards.length === 0 ? (
-              <div className="bg-[#131c31] border border-[#23324d] rounded-2xl py-16 text-center text-slate-500">
-                查無符合條件的單字
+                <button 
+                  onClick={() => openQuiz(1)} 
+                  disabled={masteredIds.size < 4}
+                  className="px-6 py-3.5 text-sm font-bold rounded-xl bg-gradient-to-r from-amber-500 to-orange-400 hover:from-amber-400 hover:to-orange-300 text-slate-950 transition-all flex items-center gap-2 shadow-lg shadow-amber-500/20 mx-auto disabled:opacity-50 disabled:grayscale"
+                >
+                  {masteredIds.size >= 4 ? "🚀 啟動 4 大模式混合測驗" : "⚠️ 需要至少掌握 4 個單字才能測驗"}
+                </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                {filteredCards.map(item => {
-                  const isMastered = masteredIds.has(item.id);
-                  return currentLesson.type === 'pair' 
-                    ? renderPairCard(item, isMastered) 
-                    : renderSingleCard(item, isMastered);
-                })}
-              </div>
-            )}
-          </>
-        )}
-      </div>
-
-      {/* 4 大模式測驗彈窗 */}
-      {isQuizOpen && currentQuestion && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-          <div className="bg-[#131c31] border border-[#23324d] rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
-            
-            <div className="p-4 sm:p-5 border-b border-[#23324d] flex items-center justify-between bg-[#0a101d]">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold text-sm">⚡</div>
-                <div>
-                  <h3 className="text-sm sm:text-base font-bold text-white">{isMasteredTab ? "🏆 混合挑戰" : "📖 單課測驗"}</h3>
-                  <div className="text-[11px] text-slate-400 flex items-center gap-2 mt-0.5">
-                    <span>模式：<span className="text-sky-400 font-semibold">{["德文 ➔ 中文", "盲聽 ➔ 中文", "中文 ➔ 德文", "中文 ➔ 語音"][quizMode - 1]}</span></span>
-                    <span>•</span>
-                    <span>連勝：<span className="text-amber-400 font-bold">{streak}</span></span>
+              <>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between bg-[#131c31] p-3 rounded-2xl border border-[#23324d] gap-3">
+                  <div className="text-sm font-semibold text-slate-300 flex items-center gap-2 px-2">
+                    📖 {currentLesson.title} ({currentLesson.data.length} {currentLesson.type === 'pair' ? '組' : '個'})
                   </div>
+                  <button 
+                    onClick={() => openQuiz(1)} 
+                    className="px-4 py-2 text-xs font-bold rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 transition-all flex items-center justify-center gap-2 shadow-lg"
+                  >
+                    ⚡ 本課範圍測驗
+                  </button>
                 </div>
-              </div>
-              <button onClick={() => setIsQuizOpen(false)} className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">✕</button>
-            </div>
 
-            <div className="p-3 bg-[#0b1120] border-b border-[#23324d] grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
-              {[
-                { id: 1, name: "1. 德 ➔ 中" },
-                { id: 2, name: "2. 盲聽 ➔ 中" },
-                { id: 3, name: "3. 中 ➔ 德" },
-                { id: 4, name: "4. 中 ➔ 發音" }
-              ].map(tab => (
-                <button
-                  key={tab.id}
-                  onClick={() => switchMode(tab.id)}
-                  className={`px-2 py-2 rounded-xl text-center font-semibold transition ${quizMode === tab.id ? 'bg-blue-600 text-white shadow-md' : 'bg-[#131c31] text-slate-400 border border-[#23324d] hover:text-white'}`}
-                >
-                  {tab.name}
-                </button>
-              ))}
-            </div>
-
-            <div className="p-5 sm:p-6 overflow-y-auto space-y-6 flex-1 flex flex-col justify-between">
-              <div className="text-center space-y-3 py-2">
-                <div className="min-h-[90px] flex flex-col items-center justify-center gap-2">
-                  {quizMode === 1 && (
-                    <div className="flex items-center gap-3">
-                      <span className="text-3xl sm:text-4xl font-black text-sky-400 tracking-wide">{currentQuestion.correct.word}</span>
-                      <button onClick={() => playGermanAudio(currentQuestion.correct.word)} className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 transition">🔊</button>
+                <div className="bg-[#131c31] border border-[#23324d] p-4 rounded-2xl space-y-3.5">
+                  <div className="flex flex-col md:flex-row gap-3">
+                    <div className="relative flex-1">
+                      <input 
+                        type="text" 
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="搜尋本課單字或中文..." 
+                        className="w-full bg-[#0a101d] border border-[#23324d] rounded-xl py-2 pl-4 pr-4 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400 transition"
+                      />
                     </div>
-                  )}
-                  {quizMode === 2 && (
-                    <button onClick={() => playGermanAudio(currentQuestion.correct.word)} className="px-6 py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold flex items-center gap-2 shadow-xl">🔊 點擊聆聽發音</button>
-                  )}
-                  {(quizMode === 3 || quizMode === 4) && (
-                    <div className="text-3xl sm:text-4xl font-black text-amber-300 tracking-wide">{currentQuestion.correct.meaning}</div>
-                  )}
-                </div>
-              </div>
-
-              {quizMode === 4 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {currentQuestion.options.map((opt, idx) => {
-                    const isSelected = quizFeedback && quizFeedback.selectedId === opt.id;
-                    const isCorrect = quizFeedback && opt.id === currentQuestion.correct.id;
-                    return (
-                      <div key={idx} className={`p-3.5 rounded-2xl bg-[#0a101d] border transition-all flex items-center justify-between gap-3 ${quizFeedback ? (isCorrect ? 'border-emerald-500 bg-emerald-500/10' : (isSelected ? 'border-rose-500 bg-rose-500/10' : 'border-[#23324d] opacity-50')) : 'border-[#23324d] hover:border-slate-500'}`}>
-                        <div className="flex items-center gap-2">
-                          <span className="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center text-xs font-bold">{['A', 'B', 'C', 'D'][idx]}</span>
-                          <button onClick={() => playGermanAudio(opt.word)} className="px-2.5 py-1.5 rounded-xl bg-blue-600/20 text-sky-300 border border-blue-500/30 text-xs font-bold flex items-center gap-1.5">🔊 試聽</button>
-                        </div>
-                        <button disabled={!!quizFeedback} onClick={() => handleAnswer(opt)} className="px-3.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold hover:bg-emerald-600 hover:text-white transition">選擇此項</button>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {currentQuestion.options.map((opt, idx) => {
-                    const isSelected = quizFeedback && quizFeedback.selectedId === opt.id;
-                    const isCorrect = quizFeedback && opt.id === currentQuestion.correct.id;
-                    return (
-                      <button key={idx} disabled={!!quizFeedback} onClick={() => handleAnswer(opt)} className={`w-full p-4 rounded-2xl bg-[#0a101d] border text-left transition-all flex items-center justify-between text-sm sm:text-base font-semibold group active:scale-[0.98] ${quizFeedback ? (isCorrect ? 'border-emerald-500 bg-emerald-500/10 text-emerald-300' : (isSelected ? 'border-rose-500 bg-rose-500/10 text-rose-300' : 'border-[#23324d] opacity-50 text-slate-500')) : 'border-[#23324d] hover:border-sky-400 text-slate-200'}`}>
-                        <div className="flex items-center gap-3">
-                          <span className="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center text-xs font-bold">{['A', 'B', 'C', 'D'][idx]}</span>
-                          <span>{quizMode === 3 ? opt.word : opt.meaning}</span>
-                        </div>
+                    <div className="flex items-center gap-1.5 shrink-0 overflow-x-auto">
+                      <button onClick={() => setViewFilter('all')} className={`px-3 py-2 text-xs rounded-xl font-medium transition shrink-0 ${viewFilter === 'all' ? 'bg-blue-600 text-white' : 'bg-[#0a101d] text-slate-300 border border-[#23324d]'}`}>全部</button>
+                      <button onClick={() => setViewFilter('unlearned')} className={`px-3 py-2 text-xs rounded-xl font-medium transition shrink-0 ${viewFilter === 'unlearned' ? 'bg-blue-600 text-white' : 'bg-[#0a101d] text-slate-300 border border-[#23324d]'}`}>未掌握</button>
+                      <button onClick={() => setViewFilter('mastered')} className={`px-3 py-2 text-xs rounded-xl font-medium transition shrink-0 ${viewFilter === 'mastered' ? 'bg-blue-600 text-white' : 'bg-[#0a101d] text-slate-300 border border-[#23324d]'}`}>已掌握</button>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-800">
+                    {categories.map(cat => (
+                      <button key={cat} onClick={() => setSelectedCat(cat)} className={`px-3 py-1 text-xs rounded-lg transition font-medium ${selectedCat === cat ? 'bg-blue-600 text-white' : 'bg-[#0a101d] text-slate-300 border border-[#23324d]'}`}>
+                        {cat === 'all' ? '全部類別' : cat}
                       </button>
-                    );
-                  })}
-                </div>
-              )}
-
-              {quizFeedback && (
-                <div className={`rounded-2xl p-4 border transition-all ${quizFeedback.isCorrect ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-300' : 'bg-rose-950/40 border-rose-500/50 text-rose-300'}`}>
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="space-y-1">
-                      <div className="text-sm font-bold">
-                        {quizFeedback.isCorrect ? `🎉 正確！ (連勝: ${streak})` : '❌ 答錯了！'}
-                      </div>
-                      <div className="text-xs text-slate-300 leading-relaxed mt-1">
-                        <div><strong className="text-white">標準德語：</strong><span className="text-sky-400 font-bold">{currentQuestion.correct.word}</span> ➔ {currentQuestion.correct.meaning}</div>
-                        {currentQuestion.correct.info && (
-                          <div><strong className="text-white">補充資訊：</strong><span className="text-amber-300">{currentQuestion.correct.info}</span></div>
-                        )}
-                      </div>
-                    </div>
-                    <button onClick={generateNewQuestion} className="shrink-0 px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl shadow-lg transition">下一題 ➔</button>
+                    ))}
                   </div>
                 </div>
-              )}
 
-            </div>
+                {filteredCards.length === 0 ? (
+                  <div className="bg-[#131c31] border border-[#23324d] rounded-2xl py-16 text-center text-slate-500">
+                    查無符合條件的單字
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    {filteredCards.map(item => {
+                      const isMastered = masteredIds.has(item.id);
+                      return currentLesson.type === 'pair' ? renderPairCard(item, isMastered) : renderSingleCard(item, isMastered);
+                    })}
+                  </div>
+                )}
+              </>
+            )}
           </div>
+
+          {isQuizOpen && currentQuestion && (
+            <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+              <div className="bg-[#131c31] border border-[#23324d] rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+                <div className="p-4 sm:p-5 border-b border-[#23324d] flex items-center justify-between bg-[#0a101d]">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold text-sm">⚡</div>
+                    <div>
+                      <h3 className="text-sm sm:text-base font-bold text-white">{isMasteredTab ? "🏆 混合挑戰" : "📖 單課測驗"}</h3>
+                      <div className="text-[11px] text-slate-400 flex items-center gap-2 mt-0.5">
+                        <span>模式：<span className="text-sky-400 font-semibold">{["德文 ➔ 中文", "盲聽 ➔ 中文", "中文 ➔ 德文", "中文 ➔ 語音"][quizMode - 1]}</span></span>
+                        <span>•</span>
+                        <span>連勝：<span className="text-amber-400 font-bold">{streak}</span></span>
+                      </div>
+                    </div>
+                  </div>
+                  <button onClick={() => setIsQuizOpen(false)} className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">✕</button>
+                </div>
+
+                <div className="p-3 bg-[#0b1120] border-b border-[#23324d] grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
+                  {[
+                    { id: 1, name: "1. 德 ➔ 中" },
+                    { id: 2, name: "2. 盲聽 ➔ 中" },
+                    { id: 3, name: "3. 中 ➔ 德" },
+                    { id: 4, name: "4. 中 ➔ 發音" }
+                  ].map(tab => (
+                    <button
+                      key={tab.id}
+                      onClick={() => switchMode(tab.id)}
+                      className={`px-2 py-2 rounded-xl text-center font-semibold transition ${quizMode === tab.id ? 'bg-blue-600 text-white shadow-md' : 'bg-[#131c31] text-slate-400 border border-[#23324d] hover:text-white'}`}
+                    >
+                      {tab.name}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="p-5 sm:p-6 overflow-y-auto space-y-6 flex-1 flex flex-col justify-between">
+                  <div className="text-center space-y-3 py-2">
+                    <div className="min-h-[90px] flex flex-col items-center justify-center gap-2">
+                      {quizMode === 1 && (
+                        <div className="flex items-center gap-3">
+                          <span className="text-3xl sm:text-4xl font-black text-sky-400 tracking-wide">{currentQuestion.correct.word}</span>
+                          <button onClick={() => playGermanAudio(currentQuestion.correct.word)} className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 transition">🔊</button>
+                        </div>
+                      )}
+                      {quizMode === 2 && (
+                        <button onClick={() => playGermanAudio(currentQuestion.correct.word)} className="px-6 py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold flex items-center gap-2 shadow-xl">🔊 點擊聆聽發音</button>
+                      )}
+                      {(quizMode === 3 || quizMode === 4) && (
+                        <div className="text-3xl sm:text-4xl font-black text-amber-300 tracking-wide">{currentQuestion.correct.meaning}</div>
+                      )}
+                    </div>
+                  </div>
+
+                  {quizMode === 4 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {currentQuestion.options.map((opt, idx) => {
+                        const isSelected = quizFeedback && quizFeedback.selectedId === opt.id;
+                        const isCorrect = quizFeedback && opt.id === currentQuestion.correct.id;
+                        return (
+                          <div key={idx} className={`p-3.5 rounded-2xl bg-[#0a101d] border transition-all flex items-center justify-between gap-3 ${quizFeedback ? (isCorrect ? 'border-emerald-500 bg-emerald-500/10' : (isSelected ? 'border-rose-500 bg-rose-500/10' : 'border-[#23324d] opacity-50')) : 'border-[#23324d] hover:border-slate-500'}`}>
+                            <div className="flex items-center gap-2">
+                              <span className="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center text-xs font-bold">{['A', 'B', 'C', 'D'][idx]}</span>
+                              <button onClick={() => playGermanAudio(opt.word)} className="px-2.5 py-1.5 rounded-xl bg-blue-600/20 text-sky-300 border border-blue-500/30 text-xs font-bold flex items-center gap-1.5">🔊 試聽</button>
+                            </div>
+                            <button disabled={!!quizFeedback} onClick={() => handleAnswer(opt)} className="px-3.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold hover:bg-emerald-600 hover:text-white transition">選擇此項</button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {currentQuestion.options.map((opt, idx) => {
+                        const isSelected = quizFeedback && quizFeedback.selectedId === opt.id;
+                        const isCorrect = quizFeedback && opt.id === currentQuestion.correct.id;
+                        return (
+                          <button key={idx} disabled={!!quizFeedback} onClick={() => handleAnswer(opt)} className={`w-full p-4 rounded-2xl bg-[#0a101d] border text-left transition-all flex items-center justify-between text-sm sm:text-base font-semibold group active:scale-[0.98] ${quizFeedback ? (isCorrect ? 'border-emerald-500 bg-emerald-500/10 text-emerald-300' : (isSelected ? 'border-rose-500 bg-rose-500/10 text-rose-300' : 'border-[#23324d] opacity-50 text-slate-500')) : 'border-[#23324d] hover:border-sky-400 text-slate-200'}`}>
+                            <div className="flex items-center gap-3">
+                              <span className="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center text-xs font-bold">{['A', 'B', 'C', 'D'][idx]}</span>
+                              <span>{quizMode === 3 ? opt.word : opt.meaning}</span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {quizFeedback && (
+                    <div className={`rounded-2xl p-4 border transition-all ${quizFeedback.isCorrect ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-300' : 'bg-rose-950/40 border-rose-500/50 text-rose-300'}`}>
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="space-y-1">
+                          <div className="text-sm font-bold">
+                            {quizFeedback.isCorrect ? `🎉 正確！ (連勝: ${streak})` : '❌ 答錯了！'}
+                          </div>
+                          <div className="text-xs text-slate-300 leading-relaxed mt-1">
+                            <div><strong className="text-white">標準德語：</strong><span className="text-sky-400 font-bold">{currentQuestion.correct.word}</span> ➔ {currentQuestion.correct.meaning}</div>
+                            {currentQuestion.correct.info && (
+                              <div><strong className="text-white">補充資訊：</strong><span className="text-amber-300">{currentQuestion.correct.info}</span></div>
+                            )}
+                          </div>
+                        </div>
+                        <button onClick={generateNewQuestion} className="shrink-0 px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl shadow-lg transition">下一題 ➔</button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
-      )}
-    </div>
-  );
-}
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
