@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 
-// --- 資料庫結構：包含 Lektion 1 (對比形容詞) 與 Lektion 2 (家族名詞) ---
+// --- 資料庫結構：包含 L1(形容詞)、L2(家族)、L3(國家) ---
 const LESSONS = [
   {
     id: 'L1',
@@ -92,10 +92,59 @@ const LESSONS = [
       { id: 'L2_27', article: "die", w: "Schwiegertochter", m: "媳婦", cat: "姻親家族" },
       { id: 'L2_28', article: "der", w: "Schwiegersohn", m: "女婿", cat: "姻親家族" }
     ]
+  },
+  {
+    id: 'L3',
+    title: 'Lektion 3: 國家 (Länder)',
+    type: 'single',
+    data: [
+      { id: 'L3_1', article: "", w: "Ägypten", m: "埃及", cat: "無冠詞 (中性)" },
+      { id: 'L3_2', article: "", w: "Brasilien", m: "巴西", cat: "無冠詞 (中性)" },
+      { id: 'L3_3', article: "", w: "Chile", m: "智利", cat: "無冠詞 (中性)" },
+      { id: 'L3_4', article: "", w: "China", m: "中國", cat: "無冠詞 (中性)" },
+      { id: 'L3_5', article: "", w: "Dänemark", m: "丹麥", cat: "無冠詞 (中性)" },
+      { id: 'L3_6', article: "", w: "Deutschland", m: "德國", cat: "無冠詞 (中性)" },
+      { id: 'L3_7', article: "", w: "England", m: "英國", cat: "無冠詞 (中性)" },
+      { id: 'L3_8', article: "", w: "Finnland", m: "芬蘭", cat: "無冠詞 (中性)" },
+      { id: 'L3_9', article: "", w: "Frankreich", m: "法國", cat: "無冠詞 (中性)" },
+      { id: 'L3_10', article: "", w: "Griechenland", m: "希臘", cat: "無冠詞 (中性)" },
+      { id: 'L3_11', article: "", w: "Japan", m: "日本", cat: "無冠詞 (中性)" },
+      { id: 'L3_12', article: "", w: "Indien", m: "印度", cat: "無冠詞 (中性)" },
+      { id: 'L3_13', article: "der", w: "Irak", m: "伊拉克", cat: "陽性 (der)" },
+      { id: 'L3_14', article: "", w: "Italien", m: "義大利", cat: "無冠詞 (中性)" },
+      { id: 'L3_15', article: "", w: "Kanada", m: "加拿大", cat: "無冠詞 (中性)" },
+      { id: 'L3_16', article: "", w: "Korea", m: "韓國", cat: "無冠詞 (中性)" },
+      { id: 'L3_17', article: "", w: "Kroatien", m: "克羅埃西亞", cat: "無冠詞 (中性)" },
+      { id: 'L3_18', article: "die", w: "Mongolei", m: "蒙古", cat: "陰性 (die)" },
+      { id: 'L3_19', article: "die", w: "Niederlande", m: "荷蘭", cat: "複數 (die)" },
+      { id: 'L3_20', article: "", w: "Norwegen", m: "挪威", cat: "無冠詞 (中性)" },
+      { id: 'L3_21', article: "", w: "Österreich", m: "奧地利", cat: "無冠詞 (中性)" },
+      { id: 'L3_22', article: "", w: "Polen", m: "波蘭", cat: "無冠詞 (中性)" },
+      { id: 'L3_23', article: "", w: "Portugal", m: "葡萄牙", cat: "無冠詞 (中性)" },
+      { id: 'L3_24', article: "", w: "Rumänien", m: "羅馬尼亞", cat: "無冠詞 (中性)" },
+      { id: 'L3_25', article: "", w: "Russland", m: "俄羅斯", cat: "無冠詞 (中性)" },
+      { id: 'L3_26', article: "", w: "Schweden", m: "瑞典", cat: "無冠詞 (中性)" },
+      { id: 'L3_27', article: "die", w: "Schweiz", m: "瑞士", cat: "陰性 (die)" },
+      { id: 'L3_28', article: "", w: "Serbien", m: "塞爾維亞", cat: "無冠詞 (中性)" },
+      { id: 'L3_29', article: "", w: "Singapur", m: "新加坡", cat: "無冠詞 (中性)" },
+      { id: 'L3_30', article: "die", w: "Slowakei", m: "斯洛伐克", cat: "陰性 (die)" },
+      { id: 'L3_31', article: "", w: "Slowenien", m: "斯洛維尼亞", cat: "無冠詞 (中性)" },
+      { id: 'L3_32', article: "", w: "Spanien", m: "西班牙", cat: "無冠詞 (中性)" },
+      { id: 'L3_33', article: "der", w: "Sudan", m: "蘇丹", cat: "陽性 (der)" },
+      { id: 'L3_34', article: "", w: "Taiwan", m: "台灣", cat: "無冠詞 (中性)" },
+      { id: 'L3_35', article: "", w: "Thailand", m: "泰國", cat: "無冠詞 (中性)" },
+      { id: 'L3_36', article: "", w: "Tschechien", m: "捷克", cat: "無冠詞 (中性)" },
+      { id: 'L3_37', article: "die", w: "Türkei", m: "土耳其", cat: "陰性 (die)" },
+      { id: 'L3_38', article: "die", w: "Ukraine", m: "烏克蘭", cat: "陰性 (die)" },
+      { id: 'L3_39', article: "", w: "Ungarn", m: "匈牙利", cat: "無冠詞 (中性)" },
+      { id: 'L3_40', article: "die", w: "USA", m: "美國", cat: "複數 (die)" },
+      { id: 'L3_41', article: "", w: "Vietnam", m: "越南", cat: "無冠詞 (中性)" },
+      { id: 'L3_42', article: "der", w: "Iran", m: "伊朗", cat: "陽性 (der)" }
+    ]
   }
 ];
 
-// 發音輔助函式 (自動清理斜線後的字以避免發音錯亂)
+// 發音輔助函式
 const playGermanAudio = (text) => {
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     window.speechSynthesis.cancel();
@@ -108,7 +157,7 @@ const playGermanAudio = (text) => {
 };
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('L1'); // 'L1', 'L2', ..., 'mastered_quiz'
+  const [activeTab, setActiveTab] = useState('L1'); // 切換預設分頁
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCat, setSelectedCat] = useState('all');
   const [viewFilter, setViewFilter] = useState('all');
@@ -138,7 +187,7 @@ export default function App() {
     });
   };
 
-  // 取得扁平化單字陣列 (用於測驗題庫)
+  // 取得扁平化單字陣列 (用於測驗題庫，會自動合併冠詞)
   const getNormalizedWords = (lessonList) => {
     let pool = [];
     lessonList.forEach(lesson => {
@@ -147,7 +196,7 @@ export default function App() {
           pool.push({ id: `${item.id}_a`, parentId: item.id, word: item.w1, meaning: item.m1, info: `反義: ${item.w2} (${item.m2})` });
           pool.push({ id: `${item.id}_b`, parentId: item.id, word: item.w2, meaning: item.m2, info: `反義: ${item.w1} (${item.m1})` });
         } else {
-          // 單字模式：把冠詞和單字合併，有助於一起記詞性
+          // 單字模式：把冠詞和單字合併，無冠詞的國家則只有單字
           const fullWord = item.article ? `${item.article} ${item.w}` : item.w;
           pool.push({ id: item.id, parentId: item.id, word: fullWord, meaning: item.m, info: `分類: ${item.cat}` });
         }
@@ -278,28 +327,40 @@ export default function App() {
     </div>
   );
 
-  const renderSingleCard = (item, isMastered) => (
-    <div key={item.id} className={`bg-[#131c31] border ${isMastered ? 'border-emerald-500/50' : 'border-[#23324d]'} rounded-2xl p-4 transition-all hover:border-slate-500 hover:shadow-lg flex flex-col justify-between gap-3`}>
-      <div className="flex items-center justify-between">
-        <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-[#0a101d] text-slate-400 border border-[#23324d]">{item.cat}</span>
-        <button onClick={() => toggleMastered(item.id)} className={`text-xs px-2.5 py-1 rounded-lg border transition-all flex items-center gap-1.5 ${isMastered ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-[#0a101d] text-slate-400 border-[#23324d] hover:text-white'}`}>
-          <span>{isMastered ? '已掌握' : '未掌握'}</span>
-        </button>
-      </div>
-      <div className="bg-[#0a101d] p-4 rounded-xl border border-slate-800 flex flex-col gap-2">
+  const renderSingleCard = (item, isMastered) => {
+    // 組合完整的字以供發音 (包含冠詞)
+    const fullWord = item.article ? `${item.article} ${item.w}` : item.w;
+    
+    return (
+      <div key={item.id} className={`bg-[#131c31] border ${isMastered ? 'border-emerald-500/50' : 'border-[#23324d]'} rounded-2xl p-4 transition-all hover:border-slate-500 hover:shadow-lg flex flex-col justify-between gap-3`}>
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className={`text-xs font-bold px-1.5 py-0.5 rounded ${item.article === 'der' ? 'bg-blue-500/20 text-blue-400' : item.article === 'die' ? 'bg-pink-500/20 text-pink-400' : item.article === 'das' ? 'bg-green-500/20 text-green-400' : 'text-slate-500'}`}>
-              {item.article || '-'}
-            </span>
-            <span className="text-lg font-black text-white">{item.w}</span>
-          </div>
-          <button onClick={() => playGermanAudio(`${item.article} ${item.w}`)} className="text-sky-400 hover:text-white transition p-1.5 bg-sky-500/10 hover:bg-sky-500/20 rounded-lg">🔊</button>
+          <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-[#0a101d] text-slate-400 border border-[#23324d]">{item.cat}</span>
+          <button onClick={() => toggleMastered(item.id)} className={`text-xs px-2.5 py-1 rounded-lg border transition-all flex items-center gap-1.5 ${isMastered ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-[#0a101d] text-slate-400 border-[#23324d] hover:text-white'}`}>
+            <span>{isMastered ? '已掌握' : '未掌握'}</span>
+          </button>
         </div>
-        <div className="text-sm text-amber-300 font-medium">{item.m}</div>
+        <div className="bg-[#0a101d] p-4 rounded-xl border border-slate-800 flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              {item.article && (
+                <span className={`text-xs font-bold px-1.5 py-0.5 rounded ${
+                  item.article === 'der' ? 'bg-blue-500/20 text-blue-400' : 
+                  item.article === 'die' && item.cat.includes('複數') ? 'bg-purple-500/20 text-purple-400' :
+                  item.article === 'die' ? 'bg-pink-500/20 text-pink-400' : 
+                  'bg-green-500/20 text-green-400'
+                }`}>
+                  {item.article}
+                </span>
+              )}
+              <span className="text-lg font-black text-white">{item.w}</span>
+            </div>
+            <button onClick={() => playGermanAudio(fullWord)} className="text-sky-400 hover:text-white transition p-1.5 bg-sky-500/10 hover:bg-sky-500/20 rounded-lg">🔊</button>
+          </div>
+          <div className="text-sm text-amber-300 font-medium">{item.m}</div>
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="bg-[#0b1120] text-slate-100 min-h-screen p-3 sm:p-6 lg:p-8 select-none font-sans antialiased">
